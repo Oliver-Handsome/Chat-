@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>背單字遊戲</title>
+</head>
+<body>
+
+  <h1>📚 背單字遊戲</h1>
+
+  <h2>➕ 批次輸入單字（格式：英文,中文）</h2>
+  <textarea id="input" rows="6" cols="40"
+    placeholder="apple,蘋果&#10;dog,狗"></textarea><br>
+  <button onclick="addWords()">加入單字</button>
+
+  <p id="list"></p>
+
+  <hr>
+
+  <button onclick="startGame()">開始測驗</button>
+
+  <h2 id="word"></h2>
+  <input id="answer" placeholder="輸入中文">
+  <button onclick="checkAnswer()">提交</button>
+
+  <p id="result"></p>
+
+  <script>
+    let words = [];
+    let current = 0;
+
+    function addWords() {
+      const text = document.getElementById("input").value;
+
+      const lines = text.split("\n");
+
+      let added = 0;
+
+      lines.forEach(line => {
+        const parts = line.split(",");
+
+        if (parts.length === 2) {
+          const en = parts[0].trim();
+          const zh = parts[1].trim();
+
+          if (en && zh) {
+            words.push({ en, zh });
+            added++;
+          }
+        }
+      });
+
+      document.getElementById("list").innerText =
+        "目前單字：" + words.map(w => w.en).join(", ");
+
+      document.getElementById("input").value = "";
+
+      alert("成功加入 " + added + " 筆單字！");
+    }
+
+    function startGame() {
+      if (words.length === 0) {
+        alert("請先加入單字！");
+        return;
+      }
+
+      current = 0;
+      showWord();
+    }
+
+    function showWord() {
+      document.getElementById("word").innerText = words[current].en;
+      document.getElementById("answer").value = "";
+      document.getElementById("result").innerText = "";
+    }
+
+    function checkAnswer() {
+      const input = document.getElementById("answer").value;
+
+      if (input === words[current].zh) {
+        document.getElementById("result").innerText = "✅ 正確";
+      } else {
+        document.getElementById("result").innerText =
+          "❌ 錯誤，答案是：" + words[current].zh;
+      }
+
+      current++;
+
+      if (current >= words.length) {
+        setTimeout(() => {
+          alert("測驗結束！");
+        }, 500);
+        return;
+      }
+
+      setTimeout(showWord, 1000);
+    }
+  </script>
+
+</body>
+</html>
